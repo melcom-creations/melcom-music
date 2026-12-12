@@ -6,12 +6,38 @@
     "kind": "track",
     "href": "music-2026.html#quantum_deception",
     "cover": "images/singlecovers/track-quantum_deception.jpg",
-    "summary": "This track features intentional audio glitches and sharp sound artifacts. I drew inspiration for these experimental elements from Virgill and Console (Martin Gretschmann). Thank you both - I hope I managed to capture at least a small part of your spirit and influence.",
-    "providers": [],
+    "summary": "This is my contribution to The Sound of SceneSat Vol. 8!",
+    "providers": [
+      {
+        "name": "Bandcamp",
+        "url": "https://scenesat.bandcamp.com/track/quantum-deception",
+        "group": "Listen"
+      },
+      {
+        "name": "scenesat.com",
+        "url": "https://scenesat.com/sos/8#track-30",
+        "group": "Listen"
+      },
+      {
+        "name": "scenes.at",
+        "url": "https://sound.of.scenes.at/vol/8/tune/30",
+        "group": "Listen"
+      },
+      {
+        "name": "Scene.org",
+        "url": "https://files.scene.org/view/music/artists/melcom/mp3/the_sound_of_melcom/2026/melcom-quantum_deception.zip",
+        "group": "MP3"
+      },
+      {
+        "name": "Dropbox",
+        "url": "https://www.dropbox.com/scl/fi/8no8pziac2z0qrw3brm93/melcom-quantum_deception.zip?rlkey=yyrwl8w7tjaof7k4w5ipxtn73&dl=1",
+        "group": "MP3"
+      }
+    ],
     "video": "",
-    "length": "TBA",
+    "length": "8:40",
     "formats": "MP3",
-    "upcoming": true
+    "upcoming": false
   },
   {
     "id": "desolate_runner_5",
@@ -20,12 +46,38 @@
     "kind": "track",
     "href": "music-2026.html#desolate_runner_5",
     "cover": "images/singlecovers/track-desolate-runner-5.jpg",
-    "summary": "The work on \"Desolate Runner 5: The Void Within\" has been a very long journey. I spent nearly two years working on and refining this track, trying to keep the spirit and atmosphere of the previous entries alive while also pushing my sound further than ever before.",
-    "providers": [],
+    "summary": "This is my contribution to The Sound of SceneSat Vol. 8!",
+    "providers": [
+      {
+        "name": "Bandcamp",
+        "url": "https://scenesat.bandcamp.com/track/desolate-runner-5-the-void-within",
+        "group": "Listen"
+      },
+      {
+        "name": "scenesat.com",
+        "url": "https://scenesat.com/sos/8#track-26",
+        "group": "Listen"
+      },
+      {
+        "name": "scenes.at",
+        "url": "https://sound.of.scenes.at/vol/8/tune/26",
+        "group": "Listen"
+      },
+      {
+        "name": "Scene.org",
+        "url": "https://files.scene.org/view/music/artists/melcom/mp3/the_sound_of_melcom/2026/melcom-desolate_runner_5_-_the_void_within.zip",
+        "group": "MP3"
+      },
+      {
+        "name": "Dropbox",
+        "url": "https://www.dropbox.com/scl/fi/btihs4f164fppt2dbayfu/melcom-desolate_runner_5_-_the_void_within.zip?rlkey=upqbl7s9c29p3z00a71zhu8a1&dl=1",
+        "group": "MP3"
+      }
+    ],
     "video": "",
-    "length": "TBA",
+    "length": "8:44",
     "formats": "MP3",
-    "upcoming": true
+    "upcoming": false
   },
   {
     "id": "night_watch",
@@ -34,12 +86,38 @@
     "kind": "track",
     "href": "music-2026.html#night_watch",
     "cover": "images/singlecovers/track-night_watch.jpg",
-    "summary": "For the past two years, I've been working on a new album called \"Klangwelten\".",
-    "providers": [],
+    "summary": "This is my contribution to The Sound of SceneSat Vol. 8!",
+    "providers": [
+      {
+        "name": "Bandcamp",
+        "url": "https://scenesat.bandcamp.com/track/night-watch",
+        "group": "Listen"
+      },
+      {
+        "name": "scenesat.com",
+        "url": "https://scenesat.com/sos/8#track-28",
+        "group": "Listen"
+      },
+      {
+        "name": "scenes.at",
+        "url": "https://sound.of.scenes.at/vol/8/tune/28",
+        "group": "Listen"
+      },
+      {
+        "name": "Scene.org",
+        "url": "https://files.scene.org/view/music/artists/melcom/mp3/the_sound_of_melcom/2026/melcom-night_watch.zip",
+        "group": "MP3"
+      },
+      {
+        "name": "Dropbox",
+        "url": "https://www.dropbox.com/scl/fi/63y3yad18goge73usak4d/melcom-night_watch.zip?rlkey=uegeztga0imakcimqlobtd5sd&dl=1",
+        "group": "MP3"
+      }
+    ],
     "video": "",
     "length": "5:30",
     "formats": "MP3",
-    "upcoming": true
+    "upcoming": false
   },
   {
     "id": "monsters",

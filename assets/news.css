@@ -173,6 +173,10 @@
 .news-overview .news-clear {
     display: none;
 }
+.news-overview .news-broadcast {
+    clear: both;
+    padding-top: 16px;
+}
 .news-overview .news-actions {
     clear: both;
     gap: 8px;

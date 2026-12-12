@@ -4,6 +4,7 @@ from lxml import html, etree
 from html import escape
 from urllib.parse import urlparse, parse_qs
 from link_policy import apply_link_policy
+from story_pages import build_story_pages
 import json
 import re
 import copy
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT
 CONTENT = ROOT / 'content'
 ORIGIN = 'https://www.melcom-music.de'
+LATEST_NEWS_LIMIT = 10
 
 def normalize_text(text):
     text = text.translate(str.maketrans({'“':'"','”':'"','„':'"','’':"'",'–':'-','—':'-','\u00a0':' '}))
@@ -53,7 +55,7 @@ for pattern, kind in [('music-*.html','track'), ('albums-*.html','album')]:
             catalog.append({'id':item.get('id'), 'title':title, 'year':year, 'kind':kind,
                 'href':path.name+'#'+item.get('id'), 'cover':covers[0].get('src'),
                 'summary':summary, 'providers':providers, 'video':yt, 'length':length,
-                'formats':formats, 'upcoming':year=='2026'})
+                'formats':formats, 'upcoming':item.get('data-release-status')=='upcoming'})
 
 catalog.sort(key=lambda x: (x['year'] if x['year'].isdigit() else '0000'), reverse=True)
 tracks = [x for x in catalog if x['kind']=='track']
@@ -136,17 +138,21 @@ def dialogs():
     return f'''<dialog id="media-dialog" class="media-dialog" aria-labelledby="media-title"><div class="dialog-heading"><p id="media-title"></p><button class="icon-button" data-close-dialog aria-label="Close player">{icon('close')}</button></div><div id="media-content"></div><p class="player-help">Player unavailable? <a id="media-external" href="https://youtube.com/@melcom" target="_blank" rel="noopener noreferrer">Open on YouTube {icon('external')}</a></p></dialog>
 <dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-title"><div class="dialog-heading"><p id="gallery-title">Artwork</p><button class="icon-button" data-close-dialog aria-label="Close image viewer">{icon('close')}</button></div><div class="gallery-stage"><button class="gallery-prev icon-button" aria-label="Previous image">←</button><img id="gallery-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><button class="gallery-next icon-button" aria-label="Next image">→</button></div><div id="gallery-thumbnails"></div><p class="gallery-caption" aria-live="polite"></p></dialog>'''
 
-def page(name, title, description, body, active='', cls='', news=False, release=False):
+def page(name, title, description, body, active='', cls='', news=False, release=False,
+         story=False, lang='en', social_image='images/singlecovers/track-fernweh-3.jpg'):
     depth = len(Path(name).parts)-1
     base = '<base href="'+'../'*depth+'">' if depth else ''
-    news_assets = '<link rel="stylesheet" href="assets/news.css?v=20261103-small-type"><script defer src="assets/news.js?v=20261103-news"></script>' if news else ''
+    news_assets = '<link rel="stylesheet" href="assets/news.css?v=20261212-scenesat-news"><script defer src="assets/news.js?v=20261103-news"></script>' if news else ''
     release_assets = '<link rel="stylesheet" href="assets/releases.css?v=20261104-format-tables">' if release else ''
     creation_assets = '<link rel="stylesheet" href="assets/creations.css?v=20261103-support-type">' if name == 'creations.html' else ''
     reading_assets = '<link rel="stylesheet" href="assets/info-pages.css?v=20261103-small-type">' if name in {'creations.html', 'aboutme.html', 'links.html', 'contact.html', 'imprint.html'} else ''
     contact_assets = '<link rel="stylesheet" href="assets/contact.css?v=20261103-contact">' if name == 'contact.html' else ''
     links_assets = '<link rel="stylesheet" href="assets/links.css?v=20261103-small-type"><script defer src="assets/links.js?v=20261103-links"></script>' if name == 'links.html' else ''
+    story_assets = '<link rel="stylesheet" href="assets/story.css?v=20261210-story-images">' if story or name == 'music-2026.html' else ''
+    if story:
+        story_assets += '<script defer src="assets/story.js?v=20261210-reader"></script>'
     content = f'''<!doctype html>
-<html lang="en" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{base}<title>{escape(title)} - melcom</title><meta name="description" content="{escape(description,quote=True)}"><meta name="theme-color" content="#111411"><link rel="icon" href="images/favicon.ico"><link rel="canonical" href="{ORIGIN}/{name}"><meta property="og:title" content="{escape(title,quote=True)} - melcom"><meta property="og:description" content="{escape(description,quote=True)}"><meta property="og:image" content="{ORIGIN}/images/singlecovers/track-fernweh-3.jpg"><meta property="og:type" content="website"><link rel="stylesheet" href="assets/site.css?v=20261104-page-edge"><script defer src="assets/catalog.js"></script><script defer src="assets/site.js?v=20261104-back-to-top"></script>{news_assets}{release_assets}{creation_assets}{reading_assets}{contact_assets}{links_assets}<link rel="stylesheet" href="assets/common-links.css?v=20261103-link-style"><link rel="stylesheet" href="assets/info-banner.css?v=20261103-banner"><script defer src="assets/info-banner.js?v=20261103-banner"></script></head><body class="{cls}">{header(active)}{body}{footer()}{info_banner()}{back_to_top(name)}{dialogs()}</body></html>'''
+<html lang="{escape(lang,quote=True)}" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{base}<title>{escape(title)} - melcom</title><meta name="description" content="{escape(description,quote=True)}"><meta name="theme-color" content="#111411"><link rel="icon" href="images/favicon.ico"><link rel="canonical" href="{ORIGIN}/{name}"><meta property="og:title" content="{escape(title,quote=True)} - melcom"><meta property="og:description" content="{escape(description,quote=True)}"><meta property="og:image" content="{ORIGIN}/{escape(social_image,quote=True)}"><meta property="og:type" content="website"><link rel="stylesheet" href="assets/site.css?v=20261104-page-edge"><script defer src="assets/catalog.js"></script><script defer src="assets/site.js?v=20261212-story-images"></script>{news_assets}{release_assets}{creation_assets}{reading_assets}{contact_assets}{links_assets}<link rel="stylesheet" href="assets/common-links.css?v=20261103-link-style"><link rel="stylesheet" href="assets/info-banner.css?v=20261103-banner"><script defer src="assets/info-banner.js?v=20261103-banner"></script>{story_assets}</head><body class="{cls}">{header(active)}{body}{footer()}{info_banner()}{back_to_top(name)}{dialogs()}</body></html>'''
     target = OUT / name
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(apply_link_policy(content, ORIGIN + '/' + name), encoding='utf-8')
@@ -158,7 +164,7 @@ def track_card(item, small=False):
         action=f'<button class="art-play" data-video="{e(item["video"])}" data-title="{title}" aria-label="Listen to {title}">{icon("play")}</button>'
     else:
         listen=next((p['url'] for p in item['providers'] if p['group']=='Listen'),item['href'])
-        action=f'<a class="art-play" href="{e(listen)}" aria-label="Listen to {title}">{icon("external")}</a>' if not item['upcoming'] else ''
+        action=f'<a class="art-play" href="{e(listen)}" aria-label="Listen to {title}">{icon("external")}</a>' if not item['upcoming'] and item['providers'] else ''
     duration=item['length'] if item['length'] not in ['n/a','TBA',''] else ''
     badge='UPCOMING' if item['upcoming'] else 'ARCHIVE' if item['year']=='old' else item['year']
     return f'''<article class="release-card{' compact' if small else ''}" {'hidden' if item['upcoming'] else ''} data-year="{item['year']}" data-upcoming="{str(item['upcoming']).lower()}" data-search="{e((item['title']+' '+item['summary']).lower())}" data-formats="{e(item['formats'].lower())}"><div class="release-art"><a href="{item['href']}" tabindex="-1" aria-hidden="true"><img src="{item['cover']}" alt="" title="{title}" width="600" height="600" loading="lazy"></a>{action}<span class="art-badge">{badge}</span></div><div class="release-info"><div class="release-type">{'ALBUM / COLLECTION' if item['kind']=='album' else 'SINGLE / '+item['formats'].replace('.','').strip(' /')}<span>{duration}</span></div><h3><a href="{item['href']}">{title}</a></h3><p>{e(item['summary'][:130])}{'...' if len(item['summary'])>130 else ''}</p><a class="release-details" href="{item['href']}">{'Explore album' if item['kind']=='album' else 'Track story & downloads'} {icon('arrow')}</a></div></article>'''
@@ -171,12 +177,11 @@ def library_page(kind):
     items=albums if is_album else tracks
     title='Albums & collections' if is_album else 'Find your next world.'
     description='Music disks, soundtracks and complete collections. From the 1990s to the present.' if is_album else 'Electronic stories, tracker modules and sounds from somewhere else. Listen, explore, download.'
-    years=sorted({x['year'] for x in items if x['year'].isdigit() and x['year']!='2026'}, reverse=True)
+    years=sorted({x['year'] for x in items if x['year'].isdigit() and not x['upcoming']}, reverse=True)
     if any(x['year']=='old' for x in items): years.append('old')
-    filters=('' if is_album else '<option value="2026" id="upcoming-year-option" hidden disabled>2026 (upcoming)</option>')+''.join(f'<option value="{x}">{"Older tracks" if x=="old" else x}</option>' for x in years)
-    upcoming='' if is_album else '<label class="upcoming-control"><input id="include-upcoming" type="checkbox"> Include upcoming releases <span class="count-pill">3</span></label>'
+    filters=''.join(f'<option value="{x}">{"Older tracks" if x=="old" else x}</option>' for x in years)
     cards=''.join(track_card(x) for x in items)
-    body=f'''<main id="main-content" class="wrap library-page"><div class="page-intro"><span class="eyebrow">{'THE LONG PLAY' if is_album else 'THE MUSIC ARCHIVE'}</span><h1>{title}</h1><p>{description}</p></div><div class="library-tabs"><a href="music.html" {'aria-current="page"' if not is_album else ''}>Singles & modules <span>{len(released)}</span></a><a href="albums.html" {'aria-current="page"' if is_album else ''}>Albums & music disks <span>{len(albums)}</span></a></div><div class="library-controls"><label class="search-field">{icon('search')}<span class="visually-hidden">Search {'albums' if is_album else 'tracks'}</span><input id="music-search" type="search" placeholder="Search by title or story..."></label><label class="select-field"><span class="visually-hidden">Filter by year</span><select id="year-filter" aria-label="Filter by year"><option value="all">All years</option>{filters}</select></label><label class="select-field"><span class="visually-hidden">Filter by format</span><select id="format-filter" aria-label="Filter by format"><option value="all">All formats</option><option value="mp3">MP3</option><option value="it">Impulse Tracker</option><option value="s3m">Scream Tracker</option></select></label><div class="view-buttons"><button class="icon-button active" data-view="grid" aria-label="Grid view" aria-pressed="true">{icon('grid')}</button><button class="icon-button" data-view="list" aria-label="List view" aria-pressed="false">{icon('list')}</button></div></div><div class="library-meta"><p id="results-count" role="status">{len(items) if is_album else len(released)} {'albums' if is_album else 'released tracks'}</p>{upcoming}</div><section class="release-grid library-grid" id="catalog-grid" aria-labelledby="catalog-heading"><h2 id="catalog-heading" class="visually-hidden">{'Albums' if is_album else 'Tracks'}</h2>{cards}</section><div class="empty-state" id="empty-state" hidden><h2>No matches this time.</h2><p>Try another title, year or format.</p><button class="button button-outline" data-reset-filters>Reset filters {icon('arrow')}</button></div><p class="archive-note">{'Complete track lists, background stories and original download links are included with every album.' if is_album else 'Original tracker files and MP3 downloads are linked on the track pages. All music is shared under CC BY-NC-SA 4.0.'}</p></main>'''
+    body=f'''<main id="main-content" class="wrap library-page"><div class="page-intro"><span class="eyebrow">{'THE LONG PLAY' if is_album else 'THE MUSIC ARCHIVE'}</span><h1>{title}</h1><p>{description}</p></div><div class="library-tabs"><a href="music.html" {'aria-current="page"' if not is_album else ''}>Singles & modules <span>{len(released)}</span></a><a href="albums.html" {'aria-current="page"' if is_album else ''}>Albums & music disks <span>{len(albums)}</span></a></div><div class="library-controls"><label class="search-field">{icon('search')}<span class="visually-hidden">Search {'albums' if is_album else 'tracks'}</span><input id="music-search" type="search" placeholder="Search by title or story..."></label><label class="select-field"><span class="visually-hidden">Filter by year</span><select id="year-filter" aria-label="Filter by year"><option value="all">All years</option>{filters}</select></label><label class="select-field"><span class="visually-hidden">Filter by format</span><select id="format-filter" aria-label="Filter by format"><option value="all">All formats</option><option value="mp3">MP3</option><option value="it">Impulse Tracker</option><option value="s3m">Scream Tracker</option></select></label><div class="view-buttons"><button class="icon-button active" data-view="grid" aria-label="Grid view" aria-pressed="true">{icon('grid')}</button><button class="icon-button" data-view="list" aria-label="List view" aria-pressed="false">{icon('list')}</button></div></div><div class="library-meta"><p id="results-count" role="status">{len(items) if is_album else len(released)} {'albums' if is_album else 'released tracks'}</p></div><section class="release-grid library-grid" id="catalog-grid" aria-labelledby="catalog-heading"><h2 id="catalog-heading" class="visually-hidden">{'Albums' if is_album else 'Tracks'}</h2>{cards}</section><div class="empty-state" id="empty-state" hidden><h2>No matches this time.</h2><p>Try another title, year or format.</p><button class="button button-outline" data-reset-filters>Reset filters {icon('arrow')}</button></div><p class="archive-note">{'Complete track lists, background stories and original download links are included with every album.' if is_album else 'Original tracker files and MP3 downloads are linked on the track pages. All music is shared under CC BY-NC-SA 4.0.'}</p></main>'''
     if not is_album:
         source=doc('music.html')
         notes=source.xpath('//p[contains(., "I don\'t want to offer any more old titles here.") or contains(.,"In 2020, I also released")]')
@@ -443,8 +448,22 @@ def transform_main(d,name):
 
 def news_page(name, archive=False):
     """Use the original news posts within the shared header and footer."""
+    latest = doc('index.html')
+    latest_posts = latest.xpath('//main/*[' + has_class('news-card') + ']')
+    overflow = latest_posts[LATEST_NEWS_LIMIT:]
     source_name = 'news-archive.html' if archive else 'index.html'
-    original = doc(source_name)
+    original = doc(source_name) if archive else latest
+    if archive and overflow:
+        archive_main = original.xpath('//main')[0]
+        archived_posts = archive_main.xpath('./*[' + has_class('news-card') + ']')
+        for post in overflow:
+            if archived_posts:
+                archived_posts[0].addprevious(copy.deepcopy(post))
+            else:
+                archive_main.append(copy.deepcopy(post))
+    elif not archive:
+        for post in overflow:
+            post.getparent().remove(post)
     main = html.fromstring(transform_main(original, name))
     posts = main.xpath('./*[' + has_class('news-card') + ']')
     if not posts:
@@ -498,10 +517,13 @@ for name,target in [('p/my-samples.html','creations.html#samples'),('2022/05/mel
     body=f'<main id="main-content" class="wrap"><div class="page-intro"><span class="eyebrow">THE ARCHIVE</span><h1>This page has moved.</h1><p>The same sounds and stories have a new home.</p><a class="button button-lime" href="{target}">Go to the page {icon("arrow")}</a></div></main>'
     page(name,'This page has moved','Find the original samples and music archives on the new melcom website.',body)
 
+story_routes = build_story_pages(ROOT, page)
+
 (OUT/'assets/catalog.js').write_text('window.MELCOM_CATALOG = '+json.dumps(catalog,ensure_ascii=False)+';\n', encoding='utf-8')
 (CONTENT/'catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=2), encoding='utf-8')
 (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /content/\nSitemap: '+ORIGIN+'/sitemap.xml\n', encoding='utf-8')
 urls=''.join('<url><loc>'+ORIGIN+'/'+p.name+'</loc></url>' for p in sorted(OUT.glob('*.html')))
+urls+=''.join('<url><loc>'+ORIGIN+'/'+name+'</loc></url>' for name in story_routes)
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls+'</urlset>', encoding='utf-8')
 print(f'Built {sum(1 for p in OUT.rglob("*.html") if not p.is_relative_to(CONTENT))} pages, {len(released)} released tracks, {len(tracks)-len(released)} upcoming tracks and {len(albums)} albums.')
 

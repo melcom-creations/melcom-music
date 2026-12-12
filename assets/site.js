@@ -30,37 +30,28 @@
     const search = $('#music-search');
     const year = $('#year-filter');
     const format = $('#format-filter');
-    const upcoming = $('#include-upcoming');
     const status = $('#results-count');
     const isAlbum = location.pathname.endsWith('albums.html');
     const params = new URLSearchParams(location.search);
     if (params.has('q')) search.value = params.get('q');
     if ($$('option', year).some(option => option.value === params.get('year'))) year.value = params.get('year');
-    if (upcoming && params.get('upcoming') === '1') upcoming.checked = true;
     function filter() {
       const query = search.value.trim().toLowerCase();
-      const upcomingYear = $('#upcoming-year-option');
-      if (upcomingYear) {
-        upcomingYear.hidden = !upcoming.checked;
-        upcomingYear.disabled = !upcoming.checked;
-        if (!upcoming.checked && year.value === '2026') year.value = 'all';
-      }
       let count = 0;
       cards.forEach(card => {
         const match = (!query || card.dataset.search.includes(query)) &&
           (year.value === 'all' || card.dataset.year === year.value) &&
           (format.value === 'all' || card.dataset.formats.includes(format.value)) &&
-          (card.dataset.upcoming !== 'true' || upcoming?.checked);
+          card.dataset.upcoming !== 'true';
         card.hidden = !match;
         if (match) count++;
       });
-      status.textContent = `${count} ${isAlbum ? (count === 1 ? 'album' : 'albums') : (count === 1 ? 'track' : 'tracks')}${upcoming?.checked ? ' including upcoming releases' : ''}`;
+      status.textContent = `${count} ${isAlbum ? (count === 1 ? 'album' : 'albums') : (count === 1 ? 'track' : 'tracks')}`;
       $('#empty-state').hidden = count !== 0;
     }
-    [search, year, format, upcoming].filter(Boolean).forEach(control => control.addEventListener(control === search ? 'input' : 'change', filter));
+    [search, year, format].filter(Boolean).forEach(control => control.addEventListener(control === search ? 'input' : 'change', filter));
     $('[data-reset-filters]')?.addEventListener('click', () => {
       search.value = ''; year.value = 'all'; format.value = 'all';
-      if (upcoming) upcoming.checked = false;
       filter(); search.focus();
     });
     $$('[data-view]').forEach(button => button.addEventListener('click', () => {
@@ -124,7 +115,7 @@
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     galleryTrigger = link;
-    const scope = link.closest('.content-box, .archive-banners, .about-profile-card') || document;
+    const scope = link.closest('[data-gallery-scope], .content-box, .archive-banners, .about-profile-card') || document;
     galleryLinks = $$('a.track-image-link, a.about-portrait-link', scope).filter(candidate => $('img', candidate));
     galleryIndex = galleryLinks.indexOf(link);
     if (galleryIndex < 0) { galleryLinks = [link]; galleryIndex = 0; }
