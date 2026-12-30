@@ -1,0 +1,47 @@
+melcom - neue Website für GitHub Pages
+
+Dieses Paket ist für dein Repository vorbereitet:
+https://github.com/melcom-creations/melcom-music
+
+Die Domain ist bereits eingetragen:
+https://www.melcom-music.de/
+
+Die fertigen Website-Dateien liegen direkt im ZIP-Hauptverzeichnis.
+Du musst sie vor dem Hochladen nicht bauen oder bearbeiten.
+
+So übernimmst du die neue Version:
+
+1. Sichere deine bisherige Website, zum Beispiel mit "Code" > "Download ZIP".
+2. Entpacke dieses ZIP auf deinem PC.
+3. Übernimm den gesamten entpackten Inhalt in das Hauptverzeichnis deines
+   bestehenden Repositorys. Dort muessen index.html und CNAME direkt liegen.
+   Lade also nicht das ZIP selbst und keinen zusätzlichen äußeren Ordner hoch.
+4. Ersetze die vorhandenen gleichnamigen Dateien und übernimm die neuen
+   Ordner assets/ und content/ samt Inhalt. Bilder und Schriften sind enthalten.
+5. Behalte die Datei CNAME mit "www.melcom-music.de" sowie .nojekyll bei.
+   Die bisherige GitHub-Pages-Veröffentlichungsquelle bleibt bestehen.
+6. Committe die Dateien. Nach abgeschlossener GitHub-Pages-Veröffentlichung
+   ist die neue Version unter deiner bisherigen Domain erreichbar.
+
+Falls du Dateien über die GitHub-Weboberflaeche hochlaedst, kontrolliere
+besonders, ob .nojekyll und .gitignore mit übernommen wurden. Manche
+Programme blenden Dateien mit einem Punkt am Anfang aus.
+
+Weitere Bearbeitung:
+
+Die README.md erklärt den neuen Aufbau. Der neue build.py ersetzt den alten.
+Der mitgelieferte cleanup.py verändert keine Dateien. Fuer die neue Version
+werden die alten Ordner src/, components/, css/ und js/ nicht mehr verwendet;
+sie können nach einer Sicherung aus dem aktiven Projekt entfernt werden.
+
+Fuer das reine Veröffentlichen brauchst du weder Python noch ChatGPT.
+Nur wenn du die Seiten später neu erzeugen möchtest, benötigst du Python
+und das in requirements.txt genannte Paket lxml.
+
+Musik und Videos:
+
+Alle vorhandenen Download- und Streamingziele bleiben erhalten. Die verlinkten
+Audiodateien werden weiterhin von den bisherigen Anbietern bereitgestellt;
+sie wurden nicht zusätzlich in dieses Paket heruntergeladen. YouTube-Player
+laden erst nach einem Klick. Cover, Screenshots und die übrigen mitgelieferten
+Website-Bilder sind direkt enthalten.
